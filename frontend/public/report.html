@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan Report - ContainerGuard</title>
+    <link rel="stylesheet" href="./style.css">
+    <style>
+        /* Report-specific styles */
+        .report-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .report-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 3rem 2rem;
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 2rem;
+        }
+
+        .report-header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .report-header p {
+            margin: 0;
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 1rem;
+            padding: 0.75rem 1.5rem;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #764ba2;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .error-box {
+            background: #fee;
+            border: 1px solid #fcc;
+            border-radius: 8px;
+            padding: 2rem;
+            color: #c33;
+            margin: 2rem 0;
+        }
+
+        .score-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .score-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .score-card h3 {
+            color: #666;
+            margin: 0 0 1rem 0;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .score-value {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 0.5rem 0;
+        }
+
+        .score-excellent {
+            color: #22c55e;
+        }
+
+        .score-good {
+            color: #3b82f6;
+        }
+
+        .score-warning {
+            color: #f59e0b;
+        }
+
+        .score-danger {
+            color: #ef4444;
+        }
+
+        .score-description {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 0.5rem;
+        }
+
+        .ai-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.12);
+        }
+
+        .ai-panel-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .ai-panel-header h2 {
+            margin: 0;
+        }
+
+        .ai-actions {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .ai-summary-box {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: #e2e8f0;
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1rem;
+            line-height: 1.7;
+        }
+
+        .ai-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .ai-meta-card {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 1rem;
+            border: 1px solid #e2e8f0;
+        }
+
+        .ai-meta-label {
+            color: #64748b;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.35rem;
+        }
+
+        .ai-meta-value {
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .ai-report-loading {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #334155;
+            padding: 0.75rem 0;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .summary-item {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            text-align: center;
+        }
+
+        .summary-label {
+            color: #666;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .summary-value {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .critical {
+            border-left-color: #ef4444;
+            color: #ef4444;
+        }
+
+        .high {
+            border-left-color: #f97316;
+            color: #f97316;
+        }
+
+        .medium {
+            border-left-color: #eab308;
+            color: #eab308;
+        }
+
+        .low {
+            border-left-color: #22c55e;
+            color: #22c55e;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .section h2 {
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 1rem;
+            margin-top: 0;
+            color: #333;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .filter-btn:hover {
+            border-color: #667eea;
+        }
+
+        .vulnerabilities-table {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th {
+            background: #f5f5f5;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #e5e5e5;
+            color: #333;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        tr:hover {
+            background: #f9f9f9;
+        }
+
+        .severity-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid;
+        }
+
+        .badge-critical {
+            background: #fee2e2;
+            color: #991b1b;
+            border-color: #fca5a5;
+        }
+
+        .badge-high {
+            background: #fed7aa;
+            color: #92400e;
+            border-color: #fbbd23;
+        }
+
+        .badge-medium {
+            background: #fef3c7;
+            color: #854d0e;
+            border-color: #fcd34d;
+        }
+
+        .badge-low {
+            background: #dcfce7;
+            color: #166534;
+            border-color: #86efac;
+        }
+
+        .cve-code {
+            font-family: 'Courier New', monospace;
+            background: #f5f5f5;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        .recommendations {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .recommendation-card {
+            border-left: 4px solid #667eea;
+            padding: 1.5rem;
+            background: #f9fafb;
+            border-radius: 6px;
+        }
+
+        .recommendation-card.critical {
+            border-left-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .recommendation-card.high {
+            border-left-color: #f97316;
+            background: #fff7ed;
+        }
+
+        .recommendation-card.medium {
+            border-left-color: #eab308;
+            background: #fefce8;
+        }
+
+        .recommendation-card h4 {
+            margin: 0 0 0.5rem 0;
+            color: #333;
+        }
+
+        .recommendation-card p {
+            margin: 0.5rem 0;
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .command-box {
+            background: #1f2937;
+            color: #f3f4f6;
+            padding: 1rem;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            margin: 0.75rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            word-break: break-all;
+        }
+
+        .copy-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            margin-left: 1rem;
+            transition: background 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: #764ba2;
+        }
+
+        .copy-btn.copied {
+            background: #22c55e;
+        }
+
+        .dockerfile-section {
+            background: #1f2937;
+            color: #f3f4f6;
+            padding: 1.5rem;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+
+        .dockerfile-section pre {
+            margin: 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+            font-style: italic;
+        }
+
+        .scan-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .info-item {
+            background: #f9fafb;
+            padding: 1rem;
+            border-radius: 6px;
+            border-left: 3px solid #667eea;
+        }
+
+        .info-label {
+            color: #666;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .info-value {
+            color: #333;
+            font-size: 1rem;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: #dcfce7;
+            color: #166534;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>🔐 ContainerGuard</h1>
+                <p>Container Vulnerability Scanner & Management</p>
+            </div>
+            <div class="user-info" id="userInfo" style="display:none;">
+                <span id="userEmail"></span>
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </header>
+
+        <!-- Report Content -->
+        <main class="main-content">
+            <div class="report-container">
+                <button class="back-btn" onclick="goBack()">← Back to Scans</button>
+
+                <!-- Loading State -->
+                <div id="loading" class="loading" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Loading scan report...</p>
+                </div>
+
+                <!-- Error State -->
+                <div id="errorContainer"></div>
+
+                <!-- Report Content -->
+                <div id="reportContent" style="display: none;">
+                    <!-- Header -->
+                    <div class="report-header">
+                        <h1 id="imageName"></h1>
+                        <p id="scanDate"></p>
+                    </div>
+
+                    <!-- Score Section -->
+                    <div class="score-section">
+                        <div class="score-card">
+                            <h3>Security Score</h3>
+                            <div class="score-value" id="scoreValue"></div>
+                            <div class="score-description" id="scoreDesc"></div>
+                        </div>
+                        <div class="score-card">
+                            <h3>Scan Status</h3>
+                            <div style="margin: 1rem 0;">
+                                <span class="status-badge" id="statusBadge"></span>
+                            </div>
+                            <div class="score-description" id="completionDate"></div>
+                        </div>
+                    </div>
+
+                    <!-- AI Remediation Section -->
+                    <div class="ai-panel">
+                        <div class="ai-panel-header">
+                            <h2>AI Remediation Report</h2>
+                            <div class="ai-actions">
+                                <button class="btn-secondary" id="generateAiBtn" onclick="generateAiReport()">Generate AI Report</button>
+                                <button class="btn-primary" id="downloadAiBtn" onclick="downloadAiReportPdf()" style="display:none;">Download PDF</button>
+                            </div>
+                        </div>
+                        <div id="aiReportLoading" class="ai-report-loading" style="display:none;">
+                            <div class="spinner"></div>
+                            <span>Generating remediation guidance...</span>
+                        </div>
+                        <div class="ai-meta-grid">
+                            <div class="ai-meta-card">
+                                <div class="ai-meta-label">Risk Level</div>
+                                <div class="ai-meta-value" id="aiRiskLevel">Pending</div>
+                            </div>
+                            <div class="ai-meta-card">
+                                <div class="ai-meta-label">Production Safe</div>
+                                <div class="ai-meta-value" id="aiProductionSafe">Pending</div>
+                            </div>
+                            <div class="ai-meta-card">
+                                <div class="ai-meta-label">PDF Status</div>
+                                <div class="ai-meta-value" id="aiPdfStatus">Pending</div>
+                            </div>
+                        </div>
+                        <div class="ai-summary-box" id="aiSummaryBox">AI remediation summary will appear here.</div>
+                        <div id="aiRecommendations" class="recommendations"></div>
+                    </div>
+
+                    <!-- Summary Grid -->
+                    <div class="summary-grid">
+                        <div class="summary-item critical">
+                            <div class="summary-label">Critical</div>
+                            <div class="summary-value" id="criticalCount">0</div>
+                        </div>
+                        <div class="summary-item high">
+                            <div class="summary-label">High</div>
+                            <div class="summary-value" id="highCount">0</div>
+                        </div>
+                        <div class="summary-item medium">
+                            <div class="summary-label">Medium</div>
+                            <div class="summary-value" id="mediumCount">0</div>
+                        </div>
+                        <div class="summary-item low">
+                            <div class="summary-label">Low</div>
+                            <div class="summary-value" id="lowCount">0</div>
+                        </div>
+                    </div>
+
+                    <!-- Vulnerabilities Section -->
+                    <div class="section">
+                        <h2>
+                            Vulnerabilities
+                            <span style="color: #667eea; font-size: 1rem;">(<span id="vulnCount">0</span>)</span>
+                        </h2>
+
+                        <div class="filter-buttons">
+                            <button class="filter-btn active" onclick="filterSeverity('all')">All</button>
+                            <button class="filter-btn" onclick="filterSeverity('critical')">Critical</button>
+                            <button class="filter-btn" onclick="filterSeverity('high')">High</button>
+                            <button class="filter-btn" onclick="filterSeverity('medium')">Medium</button>
+                            <button class="filter-btn" onclick="filterSeverity('low')">Low</button>
+                        </div>
+
+                        <div class="vulnerabilities-table">
+                            <table id="vulnTable">
+                                <thead>
+                                    <tr>
+                                        <th>Package</th>
+                                        <th>Severity</th>
+                                        <th>CVE ID</th>
+                                        <th>Description</th>
+                                        <th>Fixed Version</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="vulnTableBody">
+                                </tbody>
+                            </table>
+                            <div id="noVulnMessage" class="no-data" style="display: none;">
+                                No vulnerabilities found
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recommendations Section -->
+                    <div class="section">
+                        <h2>Security Recommendations</h2>
+                        <div class="recommendations" id="recommendationsContainer">
+                        </div>
+                    </div>
+
+                    <!-- Dockerfile Section -->
+                    <div id="dockerfileSection" class="section" style="display: none;">
+                        <h2>Dockerfile</h2>
+                        <div class="dockerfile-section">
+                            <pre id="dockerfileContent"></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        let currentReport = null;
+        let currentFilter = 'all';
+        let allVulnerabilities = [];
+
+        // Get scan ID from URL
+        const params = new URLSearchParams(window.location.search);
+        const scanId = params.get('id');
+
+        // Check auth
+        const authToken = localStorage.getItem('token');
+        const userEmail = localStorage.getItem('userEmail');
+
+        if (!authToken) {
+            window.location.href = './index.html';
+        }
+
+        // Show user info
+        if (userEmail) {
+            document.getElementById('userEmail').textContent = userEmail;
+            document.getElementById('userInfo').style.display = 'flex';
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = './index.html';
+        }
+
+        function goBack() {
+            window.location.href = './index.html?tab=scans';
+        }
+
+        function getSeverityClass(severity) {
+            const lower = severity?.toLowerCase() || 'unknown';
+            switch (lower) {
+                case 'critical': return 'badge-critical';
+                case 'high': return 'badge-high';
+                case 'medium': return 'badge-medium';
+                case 'low': return 'badge-low';
+                default: return 'badge-low';
+            }
+        }
+
+        function getSeverityEmoji(severity) {
+            const lower = severity?.toLowerCase() || 'unknown';
+            switch (lower) {
+                case 'critical': return '🔴';
+                case 'high': return '🟠';
+                case 'medium': return '🟡';
+                case 'low': return '🟢';
+                default: return '⚪';
+            }
+        }
+
+        function getScoreClass(score) {
+            if (score >= 80) return 'score-excellent';
+            if (score >= 60) return 'score-good';
+            if (score >= 40) return 'score-warning';
+            return 'score-danger';
+        }
+
+        function getScoreDescription(score) {
+            if (score >= 80) return '✓ Good security posture';
+            if (score >= 60) return '⚠ Review recommended';
+            if (score >= 40) return '⚠ Action required';
+            return '✗ Critical issues';
+        }
+
+        function formatDate(dateString) {
+            return new Date(dateString).toLocaleString();
+        }
+
+        function copyToClipboard(text, btn) {
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = btn.textContent;
+                btn.textContent = '✓ Copied';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        function filterSeverity(severity) {
+            currentFilter = severity;
+
+            // Update buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Filter and display
+            displayVulnerabilities();
+        }
+
+        function displayVulnerabilities() {
+            const tbody = document.getElementById('vulnTableBody');
+            const noVulnMessage = document.getElementById('noVulnMessage');
+
+            let filtered = allVulnerabilities;
+            if (currentFilter !== 'all') {
+                filtered = allVulnerabilities.filter(v =>
+                    v.severity?.toLowerCase() === currentFilter
+                );
+            }
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                noVulnMessage.style.display = 'block';
+                document.getElementById('vulnTable').style.display = 'none';
+                return;
+            }
+
+            noVulnMessage.style.display = 'none';
+            document.getElementById('vulnTable').style.display = 'table';
+
+            tbody.innerHTML = filtered.map(vuln => `
+                <tr>
+                    <td>
+                        <div style="font-weight: 600;">${vuln.packageName}</div>
+                        <div style="color: #666; font-size: 0.9rem;">v${vuln.installedVersion}</div>
+                    </td>
+                    <td>
+                        <span class="severity-badge ${getSeverityClass(vuln.severity)}">
+                            ${getSeverityEmoji(vuln.severity)} ${vuln.severity?.toUpperCase()}
+                        </span>
+                    </td>
+                    <td>
+                        <code class="cve-code">${vuln.cveId || 'N/A'}</code>
+                    </td>
+                    <td style="max-width: 300px;">${vuln.description || 'No description available'}</td>
+                    <td>${vuln.fixedVersion ? `<span style="color: #22c55e; font-weight: 600;">v${vuln.fixedVersion}</span>` : '<span style="color: #999;">N/A</span>'}</td>
+                </tr>
+            `).join('');
+        }
+
+        async function loadReport() {
+            try {
+                document.getElementById('loading').style.display = 'block';
+                document.getElementById('errorContainer').innerHTML = '';
+
+                const response = await fetch(`${API_URL}/scans/${scanId}/report`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Failed to load report: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                currentReport = data.data;
+
+                console.log('[REPORT] API totals:', {
+                    critical: currentReport.summary?.critical || 0,
+                    high: currentReport.summary?.high || 0,
+                    medium: currentReport.summary?.medium || 0,
+                    low: currentReport.summary?.low || 0,
+                    unknown: currentReport.summary?.unknown || 0,
+                    total: currentReport.summary?.total || 0,
+                    score: currentReport.summary?.score || currentReport.score || 0,
+                });
+
+                // Populate report
+                populateReport();
+
+                console.log('[REPORT] Frontend rendered totals:', {
+                    vulnerabilities: (currentReport.vulnerabilities || []).length,
+                    score: currentReport.score,
+                });
+
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('reportContent').style.display = 'block';
+
+            } catch (error) {
+                console.error('Error loading report:', error);
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('errorContainer').innerHTML = `
+                    <div class="error-box">
+                        <strong>Error loading report:</strong><br>
+                        ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        function populateReport() {
+            const { scan, score, summary, vulnerabilities, recommendations, dockerfile } = currentReport;
+            const aiReport = currentReport.aiReport || {};
+
+            // Header
+            document.getElementById('imageName').textContent = scan.imageName;
+            document.getElementById('scanDate').textContent = `Scanned: ${formatDate(scan.createdAt)}`;
+
+            // Score
+            const scoreEl = document.getElementById('scoreValue');
+            scoreEl.textContent = `${score}%`;
+            scoreEl.className = `score-value ${getScoreClass(score)}`;
+            document.getElementById('scoreDesc').textContent = getScoreDescription(score);
+
+            // Status
+            document.getElementById('statusBadge').textContent = scan.status;
+            document.getElementById('completionDate').textContent = `Completed: ${formatDate(scan.completedAt)}`;
+
+            // AI report
+            const aiSummaryBox = document.getElementById('aiSummaryBox');
+            const aiRiskLevel = aiReport.riskLevel || scan.reportStatus?.toUpperCase() || 'PENDING';
+            const aiProductionSafe = aiReport.productionSafe === undefined
+                ? (aiReport.securityRiskAssessment?.productionSafe ? 'Yes' : 'No')
+                : (aiReport.productionSafe ? 'Yes' : 'No');
+            document.getElementById('aiRiskLevel').textContent = aiRiskLevel;
+            document.getElementById('aiProductionSafe').textContent = aiProductionSafe;
+            document.getElementById('aiPdfStatus').textContent = scan.pdfPath ? 'Ready' : (scan.reportStatus || 'Pending');
+            aiSummaryBox.textContent = aiReport.aiSummary || aiReport.executiveSummary || 'AI remediation summary will appear here.';
+
+            const aiRecommendationsContainer = document.getElementById('aiRecommendations');
+            const aiRecommendations = aiReport.recommendations || [];
+            aiRecommendationsContainer.innerHTML = aiRecommendations.length
+                ? aiRecommendations.map(rec => `
+                    <div class="recommendation-card ${rec.priority?.toLowerCase() || 'info'}">
+                        <h4>${rec.title || 'Recommendation'}</h4>
+                        <p>${rec.description || ''}</p>
+                        <p style="color: #555; font-size: 0.9rem;">${rec.action || ''}</p>
+                    </div>
+                `).join('')
+                : '<div class="no-data">Generate the AI report to see remediation recommendations.</div>';
+
+            document.getElementById('downloadAiBtn').style.display = scan.pdfPath ? 'inline-flex' : 'none';
+
+            // Summary
+            document.getElementById('criticalCount').textContent = summary?.critical || 0;
+            document.getElementById('highCount').textContent = summary?.high || 0;
+            document.getElementById('mediumCount').textContent = summary?.medium || 0;
+            document.getElementById('lowCount').textContent = summary?.low || 0;
+
+            // Vulnerabilities
+            allVulnerabilities = vulnerabilities || [];
+            document.getElementById('vulnCount').textContent = allVulnerabilities.length;
+            displayVulnerabilities();
+
+            // Recommendations
+            const recContainer = document.getElementById('recommendationsContainer');
+            recContainer.innerHTML = (recommendations || []).map(rec => {
+                const priorityClass = rec.priority?.toLowerCase() || 'info';
+                return `
+                    <div class="recommendation-card ${priorityClass}">
+                        <h4>${rec.title}</h4>
+                        <p>${rec.description}</p>
+                        <p style="color: #555; font-size: 0.9rem;">${rec.action}</p>
+                        ${rec.command ? `
+                            <div class="command-box">
+                                <code>${rec.command}</code>
+                                <button class="copy-btn" onclick="copyToClipboard('${rec.command}', this)">
+                                    Copy
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            // Dockerfile
+            if (dockerfile) {
+                document.getElementById('dockerfileSection').style.display = 'block';
+                document.getElementById('dockerfileContent').textContent = dockerfile;
+            }
+        }
+
+        async function generateAiReport() {
+            const button = document.getElementById('generateAiBtn');
+            const loading = document.getElementById('aiReportLoading');
+
+            try {
+                button.disabled = true;
+                button.textContent = 'Generating...';
+                loading.style.display = 'flex';
+
+                const response = await fetch(`${API_URL}/scans/${scanId}/ai-report`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.message || 'Failed to generate AI report');
+                }
+
+                currentReport.aiReport = data.aiReport;
+                currentReport.scan.pdfPath = data.pdfPath || currentReport.scan.pdfPath;
+                currentReport.scan.reportStatus = 'generated';
+                populateReport();
+            } catch (error) {
+                alert('Error generating AI report: ' + error.message);
+            } finally {
+                loading.style.display = 'none';
+                button.disabled = false;
+                button.textContent = 'Generate AI Report';
+            }
+        }
+
+        async function downloadAiReportPdf() {
+            try {
+                const response = await fetch(`${API_URL}/scans/${scanId}/ai-report/pdf`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(errorText || 'Failed to download PDF');
+                }
+
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `containerguard-ai-report-${scanId}.pdf`;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                window.URL.revokeObjectURL(url);
+            } catch (error) {
+                alert('Error downloading PDF: ' + error.message);
+            }
+        }
+
+        // Load report on page load
+        if (scanId) {
+            loadReport();
+        } else {
+            document.getElementById('errorContainer').innerHTML = `
+                <div class="error-box">
+                    No scan ID provided. Please select a scan from the list.
+                </div>
+            `;
+        }
+    </script>
+</body>
+
+</html>

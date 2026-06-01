@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ContainerGuard - Container Vulnerability Scanner</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>🔐 ContainerGuard</h1>
+                <p>Container Vulnerability Scanner & Management</p>
+            </div>
+            <div class="user-info" id="userInfo" style="display:none;">
+                <span id="userEmail"></span>
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Auth Section -->
+            <section id="authSection" class="auth-section">
+                <div class="auth-container">
+                    <div class="tab-buttons">
+                        <button class="tab-btn active" onclick="switchTab('login')">Login</button>
+                        <button class="tab-btn" onclick="switchTab('register')">Register</button>
+                    </div>
+
+                    <!-- Login Tab -->
+                    <div id="loginTab" class="tab-content active">
+                        <h2>Login</h2>
+                        <form id="loginForm" onsubmit="handleLogin(event)">
+                            <div class="form-group">
+                                <label for="loginEmail">Email:</label>
+                                <input type="email" id="loginEmail" required placeholder="user@example.com">
+                            </div>
+                            <div class="form-group">
+                                <label for="loginPassword">Password:</label>
+                                <input type="password" id="loginPassword" required placeholder="Enter password">
+                            </div>
+                            <button type="submit" class="btn-primary">Login</button>
+                        </form>
+                        <div id="loginMessage" class="message"></div>
+                    </div>
+
+                    <!-- Register Tab -->
+                    <div id="registerTab" class="tab-content">
+                        <h2>Register</h2>
+                        <form id="registerForm" onsubmit="handleRegister(event)">
+                            <div class="form-group">
+                                <label for="registerEmail">Email:</label>
+                                <input type="email" id="registerEmail" required placeholder="user@example.com">
+                            </div>
+                            <div class="form-group">
+                                <label for="registerPassword">Password:</label>
+                                <input type="password" id="registerPassword" required placeholder="Min 8 characters">
+                            </div>
+                            <div class="form-group">
+                                <label for="registerRole">Role:</label>
+                                <select id="registerRole">
+                                    <option value="developer">Developer</option>
+                                    <option value="admin">Admin</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn-primary">Register</button>
+                        </form>
+                        <div id="registerMessage" class="message"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- App Section (Hidden until authenticated) -->
+            <section id="appSection" class="app-section" style="display:none;">
+                <!-- Dashboard Stats -->
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <h3>Total Scans</h3>
+                        <p class="stat-number" id="totalScans">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Completed</h3>
+                        <p class="stat-number" id="completedScans">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Failed</h3>
+                        <p class="stat-number" id="failedScans">0</p>
+                    </div>
+                </div>
+
+                <!-- Scan Section -->
+                <div class="scan-section">
+                    <h2>New Vulnerability Scan</h2>
+                    <form id="scanForm" onsubmit="handleCreateScan(event)">
+                        <div class="form-group">
+                            <label for="imageName">Docker Image Name:</label>
+                            <input type="text" id="imageName" required placeholder="e.g., node:18-alpine, ubuntu:22.04">
+                            <small>Format: image:tag or registry.com/image:tag</small>
+                        </div>
+                        <button type="submit" id="scanSubmitBtn" class="btn-primary">Start Scan</button>
+                    </form>
+                    <div id="scanMessage" class="message"></div>
+
+                    <div id="scanLoading" class="scan-loading" style="display:none;">
+                        <div class="scan-loading-card">
+                            <div class="scan-loading-header">
+                                <div class="scan-loading-spinner-wrap">
+                                    <div class="scan-loading-spinner"></div>
+                                </div>
+                                <div>
+                                    <h3>Scanning Docker image with Trivy...</h3>
+                                    <p id="scanLoadingSubtitle">Analyzing vulnerabilities...</p>
+                                </div>
+                            </div>
+
+                            <div class="scan-loading-meta">
+                                <div class="scan-loading-image">
+                                    <span>Scanning image:</span>
+                                    <strong id="scanLoadingImage">-</strong>
+                                </div>
+                                <div class="scan-loading-time" id="scanLoadingTimer">Scanning... 00:00</div>
+                            </div>
+
+                            <div class="scan-loading-progress">
+                                <div class="scan-loading-progress-bar"></div>
+                            </div>
+
+                            <div class="scan-loading-steps">
+                                <span class="loading-step active" id="loadingStep1">Scanning Docker image with
+                                    Trivy...</span>
+                                <span class="loading-step" id="loadingStep2">Analyzing vulnerabilities...</span>
+                                <span class="loading-step" id="loadingStep3">Generating security report...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scans List -->
+                <div class="scans-section">
+                    <div class="section-header">
+                        <h2>Recent Scans</h2>
+                        <button class="btn-secondary" onclick="loadScans()">Refresh</button>
+                    </div>
+                    <div id="scansList" class="scans-list">
+                        <p>Loading scans...</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2026 ContainerGuard - DevSecOps Platform</p>
+            <p>Backend: <span id="backendStatus">Checking...</span></p>
+        </footer>
+
+        <!-- Send Report Email Modal -->
+        <div id="emailModal" class="email-modal" aria-hidden="true">
+            <div class="email-modal-content" role="dialog" aria-modal="true" aria-labelledby="emailModalTitle">
+                <div class="email-modal-header">
+                    <h3 id="emailModalTitle">📧 Send Report by Email</h3>
+                    <button type="button" class="email-modal-close" id="emailModalClose"
+                        aria-label="Close modal">×</button>
+                </div>
+
+                <p class="email-modal-subtitle">Enter recipient details to send the generated security report PDF.</p>
+
+                <form id="emailReportForm">
+                    <input type="hidden" id="emailReportId" />
+
+                    <div class="form-group">
+                        <label for="recipientEmail">Recipient Email *</label>
+                        <input type="email" id="recipientEmail" placeholder="user@example.com" required
+                            autocomplete="email" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="emailMessage">Optional Message</label>
+                        <textarea id="emailMessage" rows="4" placeholder="Add context for the recipient (optional)"
+                            maxlength="2000"></textarea>
+                    </div>
+
+                    <div id="emailModalMessage" class="message"></div>
+
+                    <div class="email-modal-actions">
+                        <button type="button" class="btn-secondary" id="cancelEmailBtn">Cancel</button>
+                        <button type="submit" class="btn-primary" id="sendEmailBtn">Send Report</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="./app.js"></script>
+</body>
+
+</html>
